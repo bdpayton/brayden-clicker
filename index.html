@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brayden's Clicker</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #222 0%, #000 70%);
+    color: white;
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game {
+    text-align: center;
+}
+
+#clickBtn {
+    font-size: 32px;
+    padding: 30px 60px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(45deg, #ff512f, #dd2476);
+    color: white;
+    box-shadow: 0 0 25px rgba(255, 80, 80, 0.8);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+#clickBtn:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 40px rgba(255, 80, 80, 1);
+}
+
+button {
+    margin: 10px;
+}
+
+#winScreen {
+    position: fixed;
+    inset: 0;
+    background: white;
+    color: black;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <h1>Brayden's Clicker</h1>
+    <p id="score">0</p>
+    <button id="clickBtn">CLICK</button><br>
+    <button id="upgradeBtn">Upgrade (Cost: 10)</button>
+    <p>Per click: <span id="perClick">1</span></p>
+    <br>
+    <button id="quadBtn" disabled>You need a quadrillion to click me!</button>
+</div>
+
+<div id="winScreen">
+    You won.<br>What is there to do now?
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    let score = 0;
+    let perClick = 1;
+    let upgradeCost = 10;
+    const QUADRILLION = 1_000_000_000_000_000;
+
+    const scoreEl = document.getElementById("score");
+    const perClickEl = document.getElementById("perClick");
+    const upgradeBtn = document.getElementById("upgradeBtn");
+    const clickBtn = document.getElementById("clickBtn");
+    const quadBtn = document.getElementById("quadBtn");
+    const winScreen = document.getElementById("winScreen");
+
+    function updateUI() {
+        scoreEl.textContent = Math.floor(score).toLocaleString();
+        perClickEl.textContent = perClick;
+        upgradeBtn.textContent = `Upgrade (Cost: ${upgradeCost.toLocaleString()})`;
+
+        if (score >= QUADRILLION) {
+            quadBtn.disabled = false;
+            quadBtn.textContent = "Click me.";
+        }
+    }
+
+    clickBtn.onclick = () => {
+        score += perClick;
+        updateUI();
+    };
+
+    upgradeBtn.onclick = () => {
+        if (score >= upgradeCost) {
+            score -= upgradeCost;
+            perClick *= 4;
+            upgradeCost *= 2;
+            updateUI();
+        }
+    };
+
+    quadBtn.onclick = () => {
+        if (score >= QUADRILLION) {
+            winScreen.style.display = "flex";
+        }
+    };
+
+    // Cheat code: ← ↑ ↓ →
+    let cheat = [];
+    const code = ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"];
+
+    document.addEventListener("keydown", (e) => {
+        cheat.push(e.key);
+        if (cheat.length > code.length) cheat.shift();
+
+        if (cheat.join() === code.join()) {
+            score += 1_000_000_000;
+            updateUI();
+        }
+    });
+
+    updateUI();
+});
+</script>
+
+</body>
+</html>
